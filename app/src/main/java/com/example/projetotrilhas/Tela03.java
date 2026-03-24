@@ -1,164 +1,152 @@
 package com.example.projetotrilhas;
 
-import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
-
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
 import java.util.ArrayList;
 import java.util.Collections;
 
 public class Tela03 extends AppCompatActivity implements View.OnClickListener {
-    private ImageView img1, img2, img3, img4, imgPrimeiroToque, imgSegundoToque;
-    private int imagemPrimeiroToque, imagemSegundoToque, contaToque;
-    private TextView texto;
-    private ArrayList<Integer> lista;
+
+    // 1. Variáveis de Interface (IDs do seu XML)
+    private ImageView[] cards = new ImageView[8];
+    private int[] cardIds = {
+            R.id.imageView15, R.id.imageView1, R.id.imageView3, R.id.imageView2, // Linha 1
+            R.id.imageView16, R.id.imageView14, R.id.imageView5, R.id.imageView4  // Linha 2
+    };
+
+    private TextView textoTitulo;
+    private Button btnReiniciar;
+
+    // 2. Variáveis de Lógica
+    private ArrayList<Integer> listaImagens; // Armazena as figuras embaralhadas
+    private int imagemVerso = R.drawable.ic_action_name_2; // A imagem que esconde
+
+    private ImageView primeiroClique, segundoClique;
+    private int primeiroValor, segundoValor;
+    private boolean aguardando = false;
+    private int contaToque = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tela03);
 
-        texto = findViewById(R.id.textView3);
-        Intent i = new Intent();
-        i = getIntent();
-        if(i != null){
-            //significa que não veio corrompido
-            Bundle caixa = new Bundle();
-            caixa = i.getExtras();
-            if(caixa != null){
-                //significa que a caixa não veio corrompida
-                String x = caixa.getString("nome");
-                texto.setText(x);
-            }
+        // Inicializar componentes
+        textoTitulo = findViewById(R.id.textView3);
+        btnReiniciar = findViewById(R.id.btnReiniciar);
+
+        // Vincular cada ImageView do XML ao array 'cards'
+        for (int i = 0; i < cardIds.length; i++) {
+            cards[i] = findViewById(cardIds[i]);
+            cards[i].setOnClickListener(this);
         }
-        img1 = findViewById(R.id.imageView2);
-        img2 = findViewById(R.id.imageView3);
-        img3 = findViewById(R.id.imageView4);
-        img4 = findViewById(R.id.imageView5);
-        img1.setOnClickListener(this);
-        img2.setOnClickListener(this);
-        img3.setOnClickListener(this);
-        img4.setOnClickListener(this);
-        img1.setEnabled(false);
-        img2.setEnabled(false);
-        img3.setEnabled(false);
-        img4.setEnabled(false);
 
-        lista = new ArrayList<Integer>();
-        lista.add(R.drawable.ic_action_name_3);
-        lista.add(R.drawable.ic_action_name_3);
-        lista.add(R.drawable.ic_action_name_4);
-        lista.add(R.drawable.ic_action_name_4);
-        Collections.shuffle(lista);
-        img1.setImageResource(lista.get(0));
-        img2.setImageResource(lista.get(1));
-        img3.setImageResource(lista.get(2));
-        img4.setImageResource(lista.get(3));
-        Handler handler = new Handler();
-        handler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                img1.setImageResource(R.drawable.ic_action_name_2);
-                img2.setImageResource(R.drawable.ic_action_name_2);
-                img3.setImageResource(R.drawable.ic_action_name_2);
-                img4.setImageResource(R.drawable.ic_action_name_2);
-                img1.setEnabled(true);
-                img2.setEnabled(true);
-                img3.setEnabled(true);
-                img4.setEnabled(true);
+        // Configurar botão de reiniciar
+        btnReiniciar.setOnClickListener(v -> prepararJogo());
 
+        // Inicia o jogo pela primeira vez
+        prepararJogo();
+    }
 
+    private void prepararJogo() {
+        // Criar a lista com os 4 pares de imagens (conforme seus drawables)
+        listaImagens = new ArrayList<>();
+        listaImagens.add(R.drawable.reise_reise_9);
+        listaImagens.add(R.drawable.reise_reise_9);
+        listaImagens.add(R.drawable.sehnsucht_9);
+        listaImagens.add(R.drawable.sehnsucht_9);
+        listaImagens.add(R.drawable.hermeleid_9);
+        listaImagens.add(R.drawable.hermeleid_9);
+        listaImagens.add(R.drawable.auslander_9);
+        listaImagens.add(R.drawable.auslander_9);
+
+        // Embaralhar as imagens
+        Collections.shuffle(listaImagens);
+
+        // Resetar o estado visual das cartas
+        for (int i = 0; i < cards.length; i++) {
+            cards[i].setEnabled(true);
+            cards[i].setBackgroundColor(Color.TRANSPARENT);
+            cards[i].setTag(i); // Guarda a posição para saber qual imagem abrir
+
+            // Mostra as imagens por um tempo para o jogador memorizar
+            cards[i].setImageResource(listaImagens.get(i));
+        }
+
+        // Bloqueia cliques e esconde as cartas após 3 segundos
+        aguardando = true;
+        new Handler().postDelayed(() -> {
+            for (ImageView iv : cards) {
+                iv.setImageResource(imagemVerso);
             }
+            aguardando = false;
+            textoTitulo.setText("Encontre os Pares!");
         }, 3000);
-        imgPrimeiroToque = new ImageView(this);
-        imgSegundoToque = new ImageView(this);
-        contaToque = 0;
-    }
-    public void compara(int imagem1, int imagem2){
-        contaToque=0;
-        if(imagem1 == imagem2){
-              imgPrimeiroToque.setEnabled(false);
-              imgPrimeiroToque.setBackgroundColor(Color.GREEN);
-              imgSegundoToque.setEnabled(false);
-              imgSegundoToque.setBackgroundColor(Color.GREEN);
-    }else
-        {
-            imgPrimeiroToque.setBackgroundColor(Color.RED);
-            imgSegundoToque.setBackgroundColor(Color.RED);
-            Handler h = new Handler();
-            h.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    imgPrimeiroToque.setImageResource(R.drawable.ic_action_name_2);
-                    imgSegundoToque.setImageResource(R.drawable.ic_action_name_2);
-                    imgPrimeiroToque.setBackgroundColor(Color.WHITE);
-                    imgSegundoToque.setBackgroundColor(Color.WHITE);
-                }
-            }, 2000);
-        }
-    }
 
+        // Limpar variáveis de controle
+        contaToque = 0;
+        primeiroClique = null;
+    }
 
     @Override
     public void onClick(View v) {
+        // Se estivermos processando um erro ou se for a mesma carta, ignora o clique
+        if (aguardando || v == primeiroClique) return;
+
+        ImageView clicada = (ImageView) v;
+        int index = (int) clicada.getTag(); // Pega a posição da carta na lista embaralhada
+
+        // Revelar a imagem da carta clicada
+        clicada.setImageResource(listaImagens.get(index));
         contaToque++;
 
-        if(v == img1){
-            img1.setImageResource(lista.get(0));
-            if(contaToque==1){
-                imgPrimeiroToque = img1;
-                imagemPrimeiroToque = lista.get(0);
-            }else{
-                imgSegundoToque = img1;
-                imagemSegundoToque = lista.get(0);
-                compara(imagemPrimeiroToque, imagemSegundoToque);
-            }
+        if (contaToque == 1) {
+            // Primeiro clique da rodada
+            primeiroClique = clicada;
+            primeiroValor = listaImagens.get(index);
+        } else {
+            // Segundo clique da rodada
+            segundoClique = clicada;
+            segundoValor = listaImagens.get(index);
+            aguardando = true; // Bloqueia novos cliques até comparar
+            verificarPar();
         }
-        if(v == img2){
-            img2.setImageResource(lista.get(1));
-            if(contaToque==1){
-                imgPrimeiroToque = img2;
-                imagemPrimeiroToque = lista.get(1);
-            }else{
-                imgSegundoToque = img2;
-                imagemSegundoToque = lista.get(1);
-                compara(imagemPrimeiroToque, imagemSegundoToque);
+    }
 
-            }
-        }
-        if(v == img3){
-            img3.setImageResource(lista.get(2));
-            if(contaToque==1){
-                imgPrimeiroToque = img3;
-                imagemPrimeiroToque = lista.get(2);
-            }else{
-                imgSegundoToque = img3;
-                imagemSegundoToque = lista.get(2);
-                compara(imagemPrimeiroToque, imagemSegundoToque);
+    private void verificarPar() {
+        if (primeiroValor == segundoValor) {
+            // --- ACERTO ---
+            primeiroClique.setEnabled(false); // Desativa para não clicar mais
+            segundoClique.setEnabled(false);
+            primeiroClique.setBackgroundColor(Color.GREEN);
+            segundoClique.setBackgroundColor(Color.GREEN);
+            limparJogada();
+        } else {
+            // --- ERRO ---
+            primeiroClique.setBackgroundColor(Color.RED);
+            segundoClique.setBackgroundColor(Color.RED);
 
-            }
+            // Espera 1 segundo para o jogador ver o erro e vira de volta
+            new Handler().postDelayed(() -> {
+                primeiroClique.setImageResource(imagemVerso);
+                segundoClique.setImageResource(imagemVerso);
+                primeiroClique.setBackgroundColor(Color.TRANSPARENT);
+                segundoClique.setBackgroundColor(Color.TRANSPARENT);
+                limparJogada();
+            }, 1000);
         }
-        if(v == img4){
-            img4.setImageResource(lista.get(3));
-            if(contaToque==1){
-                imgPrimeiroToque = img4;
-                imagemPrimeiroToque = lista.get(3);
-            }else{
-                imgSegundoToque = img4;
-                imagemSegundoToque = lista.get(3);
-                compara(imagemPrimeiroToque, imagemSegundoToque);
+    }
 
-            }
-        }
+    private void limparJogada() {
+        contaToque = 0;
+        primeiroClique = null;
+        segundoClique = null;
+        aguardando = false;
     }
 }
