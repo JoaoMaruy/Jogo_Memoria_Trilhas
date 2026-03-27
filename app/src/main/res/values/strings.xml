@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">ProjetoTrilhas</string>
+    <string name="title_activity_tela04.xml">activity_tela04.xml</string>
+    <string name="title_activity_tela04">activity_tela04</string>
+    <string name="sua_pontua_o_1500">Sua pontuação: 1500</string>
+    <string name="fim_de_jogo">FIM DE JOGO</string>
+    <string name="sair_do_jogo">SAIR DO JOGO</string>
 </resources>

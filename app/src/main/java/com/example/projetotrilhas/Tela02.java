@@ -29,7 +29,7 @@ public class Tela02 extends AppCompatActivity implements View.OnClickListener {
 
         btn = findViewById(R.id.button2);
         btn.setOnClickListener(this);
-        textoNome = findViewById(R.id.editTextText);
+        textoNome = findViewById(R.id.editTextText2);
     }
 
     @Override
